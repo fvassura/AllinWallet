@@ -20,6 +20,8 @@ namespace AllinWallet.Models
 
         public DateTime DataConversione { get; set; }
 
+        public string ButtonText { get; set; }
+
         [MaxLength(512)]
         public string InputFile { get; set; }
 

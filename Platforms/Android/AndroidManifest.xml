@@ -12,4 +12,11 @@
   <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
   <!-- Required only if your app needs to access audio files that other apps created -->
   <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.SENDTO" />
+      <data android:scheme="mailto" />
+    </intent>
+  </queries>
 </manifest>

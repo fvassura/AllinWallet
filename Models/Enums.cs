@@ -3,7 +3,8 @@
     public enum TipoConversione
     {
         Csv,
-        Pdf
+        Pdf,
+        Xlsx,
     }
 
 

@@ -10,7 +10,27 @@ namespace AllinWallet.ViewModels
         public TipoConversione Tipo { get; set; }
         public DateTime DataCreazione { get; set; }
         public string Nome { get; set; }
-        public bool Convertito { get; set; }
+
+        private bool _convertito;
+        public bool Convertito
+        {
+            get { return _convertito; }
+            set
+            {
+                _convertito = value;
+                if (value)
+                {
+                    this.ButtonText = "Riconverti";
+                }
+                else
+                {
+                    this.ButtonText = "Converti";
+                }
+
+            }
+        }
+        public string ButtonText { get; set; }
+
         public DateTime DataConversione { get; set; }
         public string InputFile { get; set; }
         public string OutputFile { get; set; }

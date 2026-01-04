@@ -10,7 +10,7 @@ namespace AllinWallet.ViewModels
         private NexiConverter _converter;
 
         public NexiViewModel(IStorageService storageService, SQLiteRepository<ConvertedFile> repo, NexiConverter converter) :
-            base(storageService, Models.TipoConversione.Csv, "Nexi", repo)
+            base(storageService, Models.TipoConversione.Pdf, "Nexi", repo)
         {
 
             this._converter = converter;

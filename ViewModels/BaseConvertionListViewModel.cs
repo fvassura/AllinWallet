@@ -30,8 +30,25 @@ namespace AllinWallet.ViewModels
         public ICommand ConvertiCommand { get; }
         public ICommand DeleteCommand { get; }
 
+        private bool _mostraConvertiti = true;
+
+        public bool MostraConvertiti
+        {
+            get => _mostraConvertiti;
+            set
+            {
+                if (_mostraConvertiti != value)
+                {
+                    _mostraConvertiti = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(FilteredFileListVM));
+                }
+            }
+        }
+
+        public IEnumerable<ConvertedFileViewModel> FilteredFileListVM => !MostraConvertiti ? ConvertedFileListVM.Where(e => !e.Convertito) : ConvertedFileListVM;
+
         public ObservableCollection<ConvertedFileViewModel> ConvertedFileListVM { get; }
-        public string TEST_EMAIL = "fvassu@gmail.com";
 
         public BaseConvertionListViewModel(IStorageService storageService, TipoConversione tipoFile, string baseFolderName, SQLiteRepository<ConvertedFile> repo)
         {
@@ -86,7 +103,7 @@ namespace AllinWallet.ViewModels
             ConvertedFileListVM.Clear();
 
             var savedFiles = await _convertedFileRepository.GetAllAsync();
-            foreach (var file in savedFiles)
+            foreach (var file in savedFiles.Where(f => f.TipoConversione == this.TipoFile).OrderByDescending(f => f.DataCreazione))
             {
                 ConvertedFileListVM.Add(new ConvertedFileViewModel(file));
             }
@@ -120,7 +137,7 @@ namespace AllinWallet.ViewModels
                         InputFile = fileFullPathIn,
                         Tipo = this.TipoFile,
                         Convertito = false,
-                        OutputFile = Path.Combine(baseOutputPath, fileName)
+                        OutputFile = Path.Combine(baseOutputPath, fileName.Replace(".pdf", ".csv"))
                     };
 
                     await _convertedFileRepository.SaveAsync(newVM.ToModel());
@@ -139,43 +156,61 @@ namespace AllinWallet.ViewModels
         {
             if (item != null)
             {
-                await this.ConvertiAction(item);
-
-                item.Convertito = true;
-                item.DataConversione = DateTime.Now;
-                await _convertedFileRepository.SaveAsync(item.ToModel());
-
-                var invioOk = await Application.Current.MainPage.DisplayAlert("Conversione", $"Hai convertito: {item.Nome} #{ConvertedFileListVM.IndexOf(item)}, vuoi inviarlo via mail?", "OK", "Annulla");
-                if (invioOk)
+                try
                 {
-                    var settings = await _storageService.LoadSettingsAsync();
-                    var emailTo = this.GetWalletEmailTo(settings);
-#if DEBUG
-                    emailTo = this.TEST_EMAIL;
-#endif
-                    if (!string.IsNullOrWhiteSpace(emailTo))
+
+                    await this.ConvertiAction(item);
+
+                    item.Convertito = true;
+                    item.DataConversione = DateTime.Now;
+                    await _convertedFileRepository.SaveAsync(item.ToModel());
+
+                    await Application.Current.MainPage.DisplayAlert("Conversione", $"Hai convertito: {item.Nome} #{ConvertedFileListVM.IndexOf(item)}", "OK");
+
+
+                    await LoadConvertedFileList();
+
+                    /*
+                    var invioOk = await Application.Current.MainPage.DisplayAlert("Conversione", $"Hai convertito: {item.Nome} #{ConvertedFileListVM.IndexOf(item)}, vuoi inviarlo via mail?", "OK", "Annulla");
+                    if (invioOk)
                     {
-                        // Invia il file via email a Wallet
-                        var email = new EmailMessage
+                        var settings = await _storageService.LoadSettingsAsync();
+                        var emailTo = this.GetWalletEmailTo(settings);
+
+                        if (!string.IsNullOrWhiteSpace(emailTo))
                         {
-                            To = new List<string> { emailTo },
-                            Subject = $"CSV convertito: {item.Nome}",
-                            Body = $"Ecco il file convertito: {item.OutputFile}",
-                            Attachments = new List<EmailAttachment> { new EmailAttachment(item.OutputFile) }
-                        };
-                        await Email.ComposeAsync(email);
+                            if (Email.Default.IsComposeSupported)
+                            {
+                                // Invia il file via email a Wallet
+                                var email = new EmailMessage
+                                {
+                                    To = new List<string> { emailTo },
+                                    Subject = $"CSV convertito: {item.Nome}",
+                                    Body = $"Ecco il file convertito: {item.OutputFile}",
+                                    Attachments = new List<EmailAttachment> { new EmailAttachment(item.OutputFile, "text/csv") }
+                                };
+                                await Email.Default.ComposeAsync(email);
 
-                        await Application.Current.MainPage.DisplayAlert("Mail inviata", $"Inviato file: {item.OutputFile} per {this.TipoFile}", "OK");
+                                await Application.Current.MainPage.DisplayAlert("Mail inviata", $"Inviato file: {item.OutputFile} per {this.TipoFile}", "OK");
+                            }
+                            else
+                            {
+                                await App.Current.MainPage.DisplayAlert("Errore", "Invio email non supportato sul dispositivo.", "OK");
+                            }
+                        }
+                        else
+                        {
+                            await Application.Current.MainPage.DisplayAlert("Conversione", $"Non hai impostato l'email per l'invio", "OK");
+                            return;
+                        }
 
-                    }
-                    else
-                    {
-                        await Application.Current.MainPage.DisplayAlert("Conversione", $"Non hai impostato l'email per l'invio", "OK");
-                        return;
-                    }
+                    }*/
 
                 }
-
+                catch (Exception ex)
+                {
+                    await Application.Current.MainPage.DisplayAlert("Errore", ex.Message, "OK");
+                }
             }
         }
 

@@ -30,12 +30,22 @@
                                HorizontalOptions="CenterAndExpand" />
 
             <!-- Storico delle azioni effettuate -->
-            <Label Text="Storico delle azioni"
-                   FontAttributes="Bold"
-                   Margin="0,20,0,5"
-                   FontSize="Medium" />
+            <HorizontalStackLayout  Padding="10"
+                                    Spacing="8"
+                                    VerticalOptions="Center">
+                <Label Text="Storico delle azioni"
+                       FontAttributes="Bold"
+                       FontSize="Medium"
+                       VerticalOptions="Center" />
+                <CheckBox IsChecked="{Binding MostraConvertiti}"
+                          VerticalOptions="Center" />
+                <Label Text="Mostra Convertiti"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
             <StackLayout>
-                <CollectionView ItemsSource="{Binding ConvertedFileListVM}"
+
+
+                <CollectionView ItemsSource="{Binding FilteredFileListVM}"
                                 VerticalScrollBarVisibility="Always"
                                 HeightRequest="550">
 
@@ -68,7 +78,8 @@
 
                                         <Button Style="{StaticResource BlackRoundedButton}"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type local:SatispayViewModel}}, Path=ConvertiCommand}"
-                                                CommandParameter="{Binding .}">
+                                                CommandParameter="{Binding .}"
+                                                Text="{Binding ButtonText}">
                                             <Button.ImageSource>
                                                 <FontImageSource Glyph="&#xe1c4;"
                                                                  FontFamily="MaterialSymbols"
@@ -76,13 +87,14 @@
                                                                  Color="black" />
                                                 <!-- Icona di esempio -->
                                             </Button.ImageSource>
-                                            <Button.Text>Converti</Button.Text>
+                                            
+                                            <!--<Button.Text>Converti</Button.Text>-->
                                         </Button>
 
                                         <!-- Dettagli file -->
                                         <StackLayout>
                                             <FlexLayout  Direction="Row">
-                                                <Label Text="{Binding DataCreazione, StringFormat='Data: {0:dd/MM/yyyy}'}"
+                                                <Label Text="{Binding DataCreazione, StringFormat='Data: {0:dd/MM/yyyy HH:mm}'}"
                                                        FontAttributes="Bold"
                                                        FontSize="Small"
                                                        TextColor="Gray"
@@ -141,6 +153,7 @@
 
                                             </StackLayout>
                                             <Label Text="{Binding OutputFile}"
+                                                   IsVisible="{Binding Convertito}"
                                                    FontSize="Micro"
                                                    TextColor="Gray"
                                                    LineBreakMode="WordWrap"

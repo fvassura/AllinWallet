@@ -5,7 +5,7 @@
              x:Class="AllinWallet.Pages.Nexi"
              Title="Nexi">
     <ContentPage.ToolbarItems>
-        <ToolbarItem IconImageSource="nexi_logo.png"  />
+        <ToolbarItem IconImageSource="nexi_logo.png" />
     </ContentPage.ToolbarItems>
 
     <ContentPage.Content>
@@ -22,13 +22,28 @@
                 </Button.ImageSource>
             </Button>
 
+            <!-- ActivityIndicator per il caricamento -->
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}"
+                               VerticalOptions="CenterAndExpand"
+                               HorizontalOptions="CenterAndExpand" />
+
             <!-- Storico delle azioni effettuate -->
-            <Label Text="Storico delle azioni"
-                   FontAttributes="Bold"
-                   Margin="0,20,0,5"
-                   FontSize="Medium" />
+            <HorizontalStackLayout  Padding="10"
+                                    Spacing="8"
+                                    VerticalOptions="Center">
+                <Label Text="Storico delle azioni"
+                       FontAttributes="Bold"
+                       FontSize="Medium"
+                       VerticalOptions="Center" />
+                <CheckBox IsChecked="{Binding MostraConvertiti}"
+                          VerticalOptions="Center" />
+                <Label Text="Mostra Convertiti"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
             <StackLayout>
-                <CollectionView ItemsSource="{Binding ConvertedFileListVM}"
+                <CollectionView ItemsSource="{Binding FilteredFileListVM}"
                                 VerticalScrollBarVisibility="Always"
                                 HeightRequest="550">
 
@@ -47,7 +62,7 @@
                                         <SwipeItem Text="Delete"
                                                    BackgroundColor="Red"
                                                    IconImageSource="delete.png"
-                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type local:SatispayViewModel}}, Path=DeleteCommand}"
+                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type local:NexiViewModel}}, Path=DeleteCommand}"
                                                    CommandParameter="{Binding .}" />
                                     </SwipeItems>
                                 </SwipeView.LeftItems>
@@ -60,8 +75,9 @@
                                                  Spacing="10">
 
                                         <Button Style="{StaticResource BlackRoundedButton}"
-                                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:SatispayViewModel}}, Path=ConvertiCommand}"
-                                                CommandParameter="{Binding .}">
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:NexiViewModel}}, Path=ConvertiCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Text="{Binding ButtonText}">
                                             <Button.ImageSource>
                                                 <FontImageSource Glyph="&#xe1c4;"
                                                                  FontFamily="MaterialSymbols"
@@ -69,13 +85,13 @@
                                                                  Color="black" />
                                                 <!-- Icona di esempio -->
                                             </Button.ImageSource>
-                                            <Button.Text>Converti</Button.Text>
+                                            <!--<Button.Text>Converti</Button.Text>-->
                                         </Button>
 
                                         <!-- Dettagli file -->
                                         <StackLayout>
                                             <FlexLayout  Direction="Row">
-                                                <Label Text="{Binding DataCreazione, StringFormat='Data: {0:dd/MM/yyyy}'}"
+                                                <Label Text="{Binding DataCreazione, StringFormat='Data: {0:dd/MM/yyyy HH:mm}'}"
                                                        FontAttributes="Bold"
                                                        FontSize="Small"
                                                        TextColor="Gray"
@@ -134,6 +150,7 @@
 
                                             </StackLayout>
                                             <Label Text="{Binding OutputFile}"
+                                                   IsVisible="{Binding Convertito}"
                                                    FontSize="Micro"
                                                    TextColor="Gray"
                                                    LineBreakMode="WordWrap"

@@ -10,7 +10,7 @@ namespace AllinWallet.ViewModels
         private SatispayConverter _converter;
 
         public SatispayViewModel(IStorageService storageService, SQLiteRepository<ConvertedFile> repo, SatispayConverter converter) :
-            base(storageService, Models.TipoConversione.Csv, "Satispay", repo)
+            base(storageService, Models.TipoConversione.Xlsx, "Satispay", repo)
         {
             this._converter = converter;
 
@@ -18,7 +18,7 @@ namespace AllinWallet.ViewModels
 
         protected override async Task ConvertiAction(ConvertedFileViewModel item)
         {
-            var righeCsvSati = this._converter.ReadCsv(item.InputFile);
+            var righeCsvSati = this._converter.ReadExcel(item.InputFile);
             this._converter.WriteCsvModified(item.OutputFile, righeCsvSati);
 
         }
