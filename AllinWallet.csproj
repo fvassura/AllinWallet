@@ -1,17 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net8.0-android;net8.0-ios;net8.0-maccatalyst</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net8.0-windows10.0.19041.0</TargetFrameworks>
-		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
-		<!-- <TargetFrameworks>$(TargetFrameworks);net8.0-tizen</TargetFrameworks> -->
-
-		<!-- Note for MacCatalyst:
-		The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
-		When specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular <RuntimeIdentifier>.
-		The Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;
-		either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
-		<!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
+		<TargetFrameworks>net8.0-android34.0</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
 		<RootNamespace>AllinWallet</RootNamespace>
@@ -30,34 +20,17 @@
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">11.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">13.1</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
-		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
-    <!-- Definisci l'icona dell'app -->
-    <!--<MauiIcon Include="Platforms\Windows\Assets\logoaiw_icon_win.png">
-      <Color>#759CAF</Color>
-      <BaseSize>108,108</BaseSize>
-    </MauiIcon>-->
     <MauiIcon Include="Resources\AppIcon\logoaiw_icon.png" Color="#759CAF" BaseSize="108,108" />
-
-
-    <!-- App Icon -->
-		<!--<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />-->
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\logoaiw_splash.png" Color="#759CAF" BaseSize="256,256" />
 
-    <!-- Aggiungi le immagini in diverse risoluzioni -->
-    <!--<MauiImage Include="Resources\Images\logoaiw.png" />-->
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
-		<!--<MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />-->
 
     <!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
@@ -69,7 +42,7 @@
 	<ItemGroup>
 	  <None Remove="Assets\logoaiw_icon_win.scale-100.png" />
 	  <None Remove="Assets\logoaiw_icon_win.scale-150.png" />
-	  	  <None Remove="Resources\Images\logoaiw_icon.png" />
+	  <None Remove="Resources\Images\logoaiw_icon.png" />
 	  <None Remove="Platforms\Windows\Assets\logoaiw_icon_win.png" />
 	</ItemGroup>
 
@@ -82,7 +55,7 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
 		<PackageReference Include="CsvHelper" Version="33.0.1" />
 		<PackageReference Include="EPPlus" Version="8.2.0" />
-		<PackageReference Include="itext7" Version="9.1.0" />
+		<PackageReference Include="itext" Version="9.4.0" />
 		<PackageReference Include="Material.Components.Maui" Version="0.2.2-preview" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
